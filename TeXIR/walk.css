@@ -1,0 +1,118 @@
+/* How TeXIR works — a time-driven film in a fixed 1600 x 900 design space.
+   walk.js scales the stage to the figure width and sets every animated property from one clock. */
+
+.film{margin:0;--film-bg:#08111F;--film-ink:#E8EDF4;--film-mute:#97A4B8;--film-line:#22324D}
+.film-view{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:var(--film-bg);isolation:isolate}
+.film-stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;transform:scale(var(--k,.5));
+ color:var(--film-ink);font-family:var(--sans);
+ background:radial-gradient(1200px 700px at 70% 40%,#0F1D33 0%,var(--film-bg) 70%)}
+.film-stage *{box-sizing:border-box}
+.film-stage>*{position:absolute;will-change:transform,opacity}
+
+/* Header */
+.f-head{left:60px;top:40px;display:flex;align-items:center;gap:16px;font:500 26px/1 var(--sans);color:var(--film-ink)}
+.f-num{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--tex);color:#fff;font:600 20px/1 var(--sans)}
+.f-brand{right:60px;top:44px;display:flex;align-items:center;gap:10px;font:500 26px/1 var(--serif);color:var(--film-mute)}
+.f-brand .mark{width:30px;height:26px;color:var(--film-mute)}
+
+/* Image frames with a left-to-right reveal */
+.f-frame{border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.06)}
+.f-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.f-frame .f-b{clip-path:inset(0 calc(100% - var(--w,0%)) 0 0)}
+.f-scan{position:absolute;top:0;bottom:0;left:var(--w,0%);width:3px;margin-left:-1.5px;background:#fff;opacity:var(--so,0);
+ box-shadow:0 0 18px 4px rgba(255,190,120,.55),0 0 2px #fff}
+.f-tag{position:absolute;top:18px;padding:8px 14px;border-radius:8px;background:rgba(8,17,31,.72);backdrop-filter:blur(6px);font:600 22px/1 var(--sans);color:var(--film-ink)}
+.f-tag-l{left:18px}.f-tag-r{right:18px}
+.f-bracket{position:absolute;left:24.5%;top:32%;width:16%;height:32%;opacity:0;
+ background:
+  linear-gradient(#FFB36B,#FFB36B) 0 0/34px 3px no-repeat,linear-gradient(#FFB36B,#FFB36B) 0 0/3px 34px no-repeat,
+  linear-gradient(#FFB36B,#FFB36B) 100% 0/34px 3px no-repeat,linear-gradient(#FFB36B,#FFB36B) 100% 0/3px 34px no-repeat,
+  linear-gradient(#FFB36B,#FFB36B) 0 100%/34px 3px no-repeat,linear-gradient(#FFB36B,#FFB36B) 0 100%/3px 34px no-repeat,
+  linear-gradient(#FFB36B,#FFB36B) 100% 100%/34px 3px no-repeat,linear-gradient(#FFB36B,#FFB36B) 100% 100%/3px 34px no-repeat}
+
+/* Input cards */
+.f-card{width:360px;left:0;top:0;transform-origin:0 0}
+.f-card .f-img{position:relative;width:360px;height:270px;border-radius:12px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.06)}
+.f-card img{width:100%;height:100%;object-fit:cover;display:block}
+.f-card span{display:flex;align-items:center;gap:10px;margin-top:12px;font:600 22px/1 var(--sans)}
+.f-card small{margin-left:auto;font-weight:400;font-size:18px;color:var(--film-mute)}
+.f-card .dot{width:12px;height:12px}
+
+.f-links{left:0;top:0;width:1600px;height:900px;overflow:visible;pointer-events:none}
+.f-links path{fill:none;stroke-width:3;stroke-linecap:round}
+
+/* Exploded state */
+.f-stack{left:0;top:0;width:520px;height:390px;transform-origin:0 0}
+.f-layer{position:absolute;left:0;top:0;width:520px;height:390px;border-radius:10px;overflow:hidden;transform-origin:50% 50%;
+ box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.14)}
+.f-layer img{width:100%;height:100%;object-fit:cover;display:block}
+.f-lab{left:1150px;width:390px;padding:0 0 0 22px;border:0;border-left:3px solid var(--tex);background:none;text-align:left;color:var(--film-ink);font:inherit;cursor:pointer}
+.f-lab b{display:block;font:450 34px/1.1 var(--serif)}
+.f-lab b i{font-style:italic;color:#7FD6CB;margin-right:6px}
+.f-lab small{display:block;margin-top:8px;font-size:21px;line-height:1.35;color:var(--film-mute)}
+.f-state-tag{left:0;top:0;display:flex;align-items:center;gap:12px;padding:12px 20px;border-radius:999px;background:var(--tex);color:#fff;font:600 23px/1 var(--sans);white-space:nowrap}
+.f-state-tag .ico{width:22px;height:22px}
+.f-state-tag sub{font-size:.7em}
+.f-note{left:1150px;top:690px;width:390px;margin:0;font-size:17px;line-height:1.4;color:#6F7E95}
+
+/* Readout chips */
+.f-chips{left:330px;top:96px;width:300px}
+.f-group{margin:0 0 10px;font:600 17px/1 var(--sans);color:var(--film-mute);letter-spacing:.02em}
+.f-group+button{margin-top:0}
+.f-chips p:not(:first-child){margin-top:22px}
+.f-chips button{display:grid;grid-template-columns:104px 1fr;align-items:center;column-gap:16px;width:100%;margin:0 0 10px;padding:8px;border:2px solid transparent;border-radius:12px;background:rgba(255,255,255,.03);color:var(--film-mute);text-align:left;font:inherit;cursor:pointer}
+.f-chips img{width:104px;height:78px;object-fit:cover;border-radius:7px;display:block}
+.f-chips span{font:450 30px/1.05 var(--serif);color:var(--film-ink)}
+.f-chips small{display:block;margin-top:6px;font:400 18px/1 var(--sans);color:var(--film-mute)}
+.f-chips button.on{background:rgba(14,124,116,.22);border-color:#2BA597}
+.f-chips button.on span{color:#fff}
+
+/* Other scenes */
+.f-tri{left:60px;top:150px;width:1480px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.f-pane{position:relative}
+.f-pane .f-frame{position:relative;width:100%;aspect-ratio:4/3}
+.f-pane span{display:block;margin-top:14px;font:600 22px/1 var(--sans);color:var(--film-mute)}
+
+/* End card */
+.f-end{left:0;top:0;width:1600px;height:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:var(--film-bg)}
+.f-end .mark{width:70px;height:60px;color:var(--film-ink)}
+.f-end b{font:460 120px/1 var(--serif);letter-spacing:-.03em}
+.f-end span{font:400 38px/1.2 var(--serif);color:#C9D2DF}
+.f-end small{margin-top:16px;font:500 22px/1 var(--sans);color:var(--film-mute)}
+
+/* Caption inside the stage (desktop and the MP4); mirrored below the stage on small screens */
+.f-cap{left:60px;right:60px;top:800px;margin:0;font:400 31px/1.32 var(--serif);color:var(--film-ink);text-wrap:balance}
+.f-cap b{font-weight:600}
+
+/* Controls under the stage */
+.film-controls{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 22px;margin-top:14px}
+.walk-transport{display:flex;align-items:center;gap:8px}
+.walk-transport button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule-2);background:var(--plate);color:var(--ink)}
+.walk-transport #walk-play{background:var(--tex);border-color:var(--tex);color:#fff}
+.walk-transport .ico{width:18px;height:18px}
+#walk-play .pause-symbol,#walk.playing #walk-play .play-symbol{display:none}
+#walk.playing #walk-play .pause-symbol{display:block}
+.walk-time{margin-left:4px;font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.walk-chapters{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.walk-chapters button{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 8px;border:1px solid var(--rule);border-radius:999px;background:none;color:var(--ink-2);font-size:14.5px;font-weight:520}
+.walk-chapters i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--rule-2);font:600 12px/1 var(--sans);font-style:normal}
+.walk-chapters button[aria-current]{color:var(--ink);border-color:var(--tex);background:var(--tex-soft)}
+.walk-chapters button[aria-current] i{background:var(--tex);border-color:var(--tex);color:#fff}
+#walk-seek{grid-column:1 / -1;width:100%;margin:0;accent-color:var(--tex);height:18px}
+.film-caption{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:15px;color:var(--ink-2)}
+.film-caption .walk-sample{font-weight:600;color:var(--ink);padding-right:14px;border-right:1px solid var(--rule-2)}
+.film-caption #walk-copy{flex:1;min-width:0;display:none}
+.film-caption #walk-compare{margin-left:auto;border:0;background:none;color:var(--tex);font-weight:600;font-size:15px;padding:4px 0;cursor:pointer}
+.film-caption #walk-compare:hover{text-decoration:underline;text-underline-offset:3px}
+
+@media (max-width:760px){
+ .f-cap{display:none}
+ .film-caption #walk-copy{display:block;flex-basis:100%;order:3;font:400 17px/1.45 var(--serif);color:var(--ink)}
+ .film-view{border-radius:12px}
+ .film-controls{grid-template-columns:1fr}
+ .walk-chapters{justify-content:flex-start}
+ .walk-chapters button{font-size:13px;height:32px;padding-right:10px}
+}
+@media (prefers-reduced-motion:reduce){
+ .f-frame img,.f-layer{transition:none}
+}

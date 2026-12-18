@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F6F3">
+<title>TeXIR: Reliability- and Integrability-Aware Structure Image Fusion · ICLR 2027</title>
+<meta name="description" content="TeXIR builds one explicit scene state from visible and infrared images, then renders it five ways. Project page for the ICLR 2027 paper by Pengwei Liang and Junhui Hou.">
+<meta name="author" content="Pengwei Liang, Junhui Hou">
+<meta property="og:title" content="TeXIR: Reliability- and Integrability-Aware Structure Image Fusion">
+<meta property="og:description" content="Decide what to keep once, then choose how it should look. Visible and infrared image fusion with an explicit scene state and five readouts.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://erfect2020.github.io/TeXIR/">
+<meta property="og:url" content="https://erfect2020.github.io/TeXIR/">
+<meta property="og:image" content="https://erfect2020.github.io/TeXIR/figures/fig1.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="media/fusion.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="walk.css">
+<link rel="stylesheet" href="evidence.css">
+<script defer src="metrics.js"></script>
+<script defer src="app.js"></script>
+<script defer src="walk.js"></script>
+<script defer src="evidence.js"></script>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-mark" viewBox="0 0 56 48"><g transform="rotate(-32 28 24)" fill="none" stroke="currentColor" stroke-width="2.8"><ellipse cx="28" cy="16" rx="22" ry="10.5"/><ellipse cx="28" cy="24" rx="22" ry="10.5"/><ellipse cx="28" cy="32" rx="22" ry="10.5"/></g></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24"><path d="M13.5 2.5h-8a1 1 0 0 0-1 1v17a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V8.4L13.5 2.5Zm0 .5v5.5H19M8.5 13h7m-7 4h5"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.6c0-1 1.1-1.6 2-1.1l11.2 7.2a1.4 1.4 0 0 1 0 2.4L9 20.4c-.9.6-2-.1-2-1.1Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-forum" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+ <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9 4H5v6h4c0 4-2 6-4 6m14-12h-4v6h4c0 4-2 6-4 6"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+ <symbol id="i-drag" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></symbol>
+ <symbol id="i-scholar" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5Z"/><path d="M6 11v5q6 5 12 0v-5m4-2v7"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 4q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9ZM19 1v7m-3.5-3.5h7"/></symbol>
+</svg>
+<a class="skip" href="#readouts">Skip to the image comparison</a>
+
+<header class="topbar" id="topbar">
+ <div class="frame topbar-row">
+  <a class="brand" href="#top" aria-label="TeXIR, back to top"><svg class="mark"><use href="#i-mark"/></svg>TeXIR</a>
+  <nav id="menu" aria-label="Sections">
+   <a href="#abstract">Overview</a><a href="#comparison">Comparison</a><a href="#readouts">Readouts</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a>
+  </nav>
+  <a id="paper-link" class="btn btn-ink btn-sm" href="https://openreview.net/forum?id=lkswiMpwT3" target="_blank" rel="noopener"><svg class="ico"><use href="#i-doc"/></svg>Paper</a>
+  <button class="menu-toggle" id="menu-toggle" aria-controls="menu" aria-expanded="false" aria-label="Show sections"><i></i><i></i></button>
+ </div>
+</header>
+
+<main id="top">
+ <!-- Title -->
+ <section class="hero frame" aria-labelledby="title">
+  <div class="hero-text">
+   <p class="venue"><span class="venue-tag">ICLR 2027</span>International Conference on Learning Representations</p>
+   <h1 id="title"><span class="wordmark">TeXIR</span><span class="fulltitle">Reliability- and <span>Integrability-Aware</span> <span>Structure Image Fusion</span></span></h1>
+   <p class="promise">TeXIR combines visible and infrared images once, then renders the same scene five ways.</p>
+   <div class="authors">
+    <p class="names"><a class="scholar" href="https://scholar.google.com/citations?user=54Ci0_0AAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" aria-label="Pengwei Liang on Google Scholar" title="View Pengwei Liang on Google Scholar">Pengwei Liang<svg class="ico" aria-hidden="true"><use href="#i-scholar"/></svg></a><a class="scholar" href="https://scholar.google.com/citations?user=j6eefhwAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" aria-label="Junhui Hou, corresponding author on Google Scholar" title="View Junhui Hou on Google Scholar">Junhui Hou<sup>*</sup><svg class="ico" aria-hidden="true"><use href="#i-scholar"/></svg></a></p>
+    <p class="affil">City University of Hong Kong <span class="footnote"><sup>*</sup>Corresponding author</span></p>
+   </div>
+   <ul class="links" aria-label="Paper links">
+    <li><a class="btn btn-ink" href="https://openreview.net/forum?id=lkswiMpwT3" target="_blank" rel="noopener"><svg class="ico"><use href="#i-doc"/></svg>Paper</a></li>
+    <li><a class="btn" href="https://github.com/erfect2020/TeXIR" target="_blank" rel="noopener noreferrer" title="GitHub repository · Code release pending"><svg class="ico"><use href="#i-code"/></svg>Code</a></li>
+    <li><button class="btn" data-film><svg class="ico"><use href="#i-play"/></svg>Video</button></li>
+    <li><a class="btn" href="#citation"><svg class="ico"><use href="#i-quote"/></svg>BibTeX</a></li>
+    <li><a class="jump" href="#readouts">Try the demo <span aria-hidden="true">↓</span></a></li>
+   </ul>
+  </div>
+
+  <figure class="plate-art">
+   <div class="art" id="art" data-show="fusion">
+    <img src="media/visible.webp" data-art="visible" alt="" fetchpriority="low">
+    <img src="media/infrared.webp" data-art="infrared" alt="" fetchpriority="low">
+    <img src="media/fusion.webp" data-art="fusion" alt="" fetchpriority="high">
+    <button class="art-play" data-film aria-label="Play the 32-second overview video"><svg class="ico"><use href="#i-play"/></svg><span>Overview<small>32 s</small></span></button>
+   </div>
+   <div class="spectrum" role="group" aria-label="Concept illustration view">
+    <button data-mode="visible" aria-pressed="false"><i class="dot dot-vis"></i>Visible</button>
+    <button data-mode="infrared" aria-pressed="false"><i class="dot dot-ir"></i>Infrared</button>
+    <button data-mode="fusion" aria-pressed="true"><i class="dot dot-fus"></i>Fusion</button>
+   </div>
+   <figcaption>AI concept illustration · See the experiment below.</figcaption>
+  </figure>
+ </section>
+
+ <!-- Contributions, in the paper's order -->
+ <section class="frame contrib" aria-labelledby="contrib-title">
+  <h2 class="visually-hidden" id="contrib-title">Contributions</h2>
+  <ol class="contrib-list">
+   <li>
+    <h3>An explicit scene state</h3>
+    <p>Fusion first builds structure, region-and-color and thermal states. Infrared can change what the scene keeps without dictating how it looks.</p>
+    <a href="#abstract">Follow one scene through the state</a>
+   </li>
+   <li>
+    <h3>Reliability, then integrability</h3>
+    <p>Reliability sets each camera&rsquo;s local contribution. An integrability step makes those local choices agree before screened Poisson reconstruction.</p>
+    <a href="#integrability">Edge preservation 0.524 &rarr; 0.691 on FMB</a>
+   </li>
+   <li>
+    <h3>One state, five readouts</h3>
+    <p>Three deterministic views and two generated ones come from the same fused state, which is never rebuilt.</p>
+    <a href="#results">Day leads all five perceptual metrics</a>
+   </li>
+  </ol>
+ </section>
+
+
+ <!-- How TeXIR works: one time-driven film, shared by the page and the MP4 render (tools/render-walk.cjs). -->
+ <section class="frame overview" id="abstract" aria-labelledby="abstract-title">
+  <div class="overview-head">
+   <h2 class="side" id="abstract-title">How TeXIR works</h2>
+   <p>One night street, from two cameras to five readouts, in 38 seconds.</p>
+  </div>
+  <figure class="film" id="walk" aria-label="Animated explanation of TeXIR on MSRS 558">
+   <div class="film-view">
+    <div class="film-stage" aria-hidden="true">
+     <div class="f-head"><span class="f-num">1</span><span class="f-title">Two cameras</span></div>
+     <div class="f-brand"><svg class="mark"><use href="#i-mark"/></svg>TeXIR</div>
+
+     <div class="f-frame" id="f-main">
+      <img class="f-a" src="media/558-vis.png" alt="">
+      <img class="f-b" src="media/558-ir.png" alt="">
+      <i class="f-scan"></i>
+      <i class="f-bracket"></i>
+      <span class="f-tag f-tag-l">Visible</span><span class="f-tag f-tag-r">Infrared</span>
+     </div>
+
+     <div class="f-card" id="f-vis"><div class="f-img"><img src="media/558-vis.png" alt=""></div><span><i class="dot dot-vis"></i>Visible<small>color, texture</small></span></div>
+     <div class="f-card" id="f-ir"><div class="f-img"><img src="media/558-ir.png" alt=""></div><span><i class="dot dot-ir"></i>Infrared<small>heat</small></span></div>
+
+     <svg class="f-links" id="f-links" viewBox="0 0 1600 900"></svg>
+
+     <div class="f-stack" id="f-stack">
+      <div class="f-layer" data-l="0"><img src="figures/558-structure.png" alt=""></div>
+      <div class="f-layer" data-l="1"><img src="figures/558-regions.png" alt=""></div>
+      <div class="f-layer" data-l="2"><img src="figures/558-thermal.png" alt=""></div>
+      <div class="f-layer f-top"><img src="media/558-tex.png" alt=""></div>
+     </div>
+     <button type="button" class="f-lab" data-seek="7.2" data-l="0"><b><i>X</i> Structure</b><small>Edges from both cameras, made consistent</small></button>
+     <button type="button" class="f-lab" data-seek="9.6" data-l="1"><b><i>e</i> Regions &amp; color</b><small>Regions from infrared, color from reliable visible pixels</small></button>
+     <button type="button" class="f-lab" data-seek="12.0" data-l="2"><b><i>T</i> Thermal</b><small>Relative heat, kept as its own channel</small></button>
+     <div class="f-state-tag"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>Fused state, built once</div>
+     <p class="f-note">Maps decoded from the saved TeX readout (H, S, V). Region colors are for display.</p>
+
+     <div class="f-chips" id="f-chips">
+      <p class="f-group">Deterministic</p>
+      <button type="button" data-out="tex" data-seek="17.1"><img src="media/thumbs/558-tex.webp" alt=""><span>TeX<small>Region hue</small></span></button>
+      <button type="button" data-out="xcv" data-seek="19.5"><img src="media/thumbs/558-xcv.webp" alt=""><span>XC<sub>v</sub><small>Visible color</small></span></button>
+      <button type="button" data-out="xcf" data-seek="21.9"><img src="media/thumbs/558-xcf.webp" alt=""><span>XC<sub>f</sub><small>Completed color</small></span></button>
+      <p class="f-group">Generated</p>
+      <button type="button" data-out="obs" data-seek="24.3"><img src="media/thumbs/558-obs.webp" alt=""><span>Obs<small>Observed light</small></span></button>
+      <button type="button" data-out="day" data-seek="26.7"><img src="media/thumbs/558-day.webp" alt=""><span>Day<small>Daylight</small></span></button>
+     </div>
+     <div class="f-frame" id="f-out">
+      <img class="f-a" alt="">
+      <img class="f-b" alt="">
+      <i class="f-scan"></i>
+      <span class="f-tag f-tag-r" id="f-out-tag"></span>
+     </div>
+
+     <div class="f-tri" id="f-tri">
+      <div class="f-pane" data-p="0"><div class="f-frame"><img class="f-a" src="media/584-vis.png" alt=""><img class="f-b" src="media/584-day.png" alt=""><i class="f-scan"></i></div><span>MSRS 584</span></div>
+      <div class="f-pane" data-p="1"><div class="f-frame"><img class="f-a" src="media/cmp/ms0564/vis.png" alt=""><img class="f-b" src="media/cmp/ms0564/day.png" alt=""><i class="f-scan"></i></div><span>MSRS 0564</span></div>
+      <div class="f-pane" data-p="2"><div class="f-frame"><img class="f-a" src="media/688-vis.png" alt=""><img class="f-b" src="media/688-day.png" alt=""><i class="f-scan"></i></div><span>RoadScene 688</span></div>
+     </div>
+
+     <div class="f-end" id="f-end">
+      <svg class="mark"><use href="#i-mark"/></svg>
+      <b>TeXIR</b>
+      <span>Reliability- and Integrability-Aware Structure Image Fusion</span>
+      <small>Pengwei Liang and Junhui Hou &nbsp;&middot;&nbsp; ICLR 2027</small>
+     </div>
+
+     <p class="f-cap" id="f-cap"></p>
+    </div>
+   </div>
+
+   <div class="film-controls">
+    <div class="walk-transport">
+     <button type="button" id="walk-play" aria-label="Play animation" title="Play animation">
+      <svg class="ico play-symbol" aria-hidden="true"><use href="#i-play"/></svg>
+      <svg class="ico pause-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg>
+     </button>
+     <button type="button" id="walk-reset" aria-label="Replay from start" title="Replay from start">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 .6 6M4 4v6h6"/></svg>
+     </button>
+     <span class="walk-time" aria-hidden="true"><span id="walk-time">0:00</span> / 0:38</span>
+    </div>
+    <div class="walk-chapters" role="group" aria-label="Animation chapters">
+     <button type="button" data-chapter="0" aria-current="step"><i>1</i>Two cameras</button>
+     <button type="button" data-chapter="1"><i>2</i>Scene state</button>
+     <button type="button" data-chapter="2"><i>3</i>Five readouts</button>
+     <button type="button" data-chapter="3"><i>4</i>Other scenes</button>
+    </div>
+    <input id="walk-seek" aria-label="Animation position" type="range" min="0" max="38" step="0.05" value="0">
+   </div>
+   <figcaption class="film-caption">
+    <span class="walk-sample">MSRS 558</span>
+    <span id="walk-copy" aria-live="polite"></span>
+    <button type="button" id="walk-compare" data-show-view="day">Compare in the viewer ↓</button>
+   </figcaption>
+   <noscript><p><a href="#readouts">Explore the readouts</a> or <a href="https://openreview.net/forum?id=lkswiMpwT3" target="_blank" rel="noopener noreferrer">see the method in the paper</a>.</p></noscript>
+  </figure>
+  <div class="deep-links">
+   <details class="abstract-text"><summary>Read the full abstract</summary><div class="prose">
+   <p>Visible and infrared image fusion involves two fundamental decisions: <strong>what information to preserve</strong> and <strong>how that information should appear</strong> in the output. Most existing methods map the two modalities directly to a fused image, coupling information selection with image formation. We introduce <strong>TeXIR</strong>, which breaks this coupling by first constructing an explicit <strong>TeX</strong>-inspired scene state. TeXIR builds this state according to state-specific <strong>R</strong>eliability and, for structure, enforces <strong>I</strong>ntegrability so that locally reliable contributions form a globally coherent representation.</p>
+   <p>Once the scene state is fixed, a separate readout controls its visual presentation without revisiting the fusion decision. The same fused state can therefore support different appearance conditions while preserving the underlying scene content. Experiments on FMB, MSRS, and RoadScene show that TeXIR preserves complementary source information while achieving strong perceptual quality across diverse scenes. Different readouts further exhibit the intended separation between source fidelity and visual presentation from the same fused state. TeXIR thus formulates visible and infrared image fusion as reliable scene state construction followed by controllable image formation.</p>
+  </div></details>
+   <details><summary>Figure 1 · The fusion problem</summary><figure class="plate plate-paper teaser">
+   <button class="fig-open" data-fig="figures/fig1.webp" data-cap="Figure 1" aria-label="Enlarge Figure 1"><img src="figures/fig1.webp" width="1921" height="1193" alt="Figure 1 from the paper. Top: existing fusion lets one shared modality weight decide both what is preserved and how it appears, which recolors a pedestrian's clothing. Bottom: TeXIR uses visible and infrared reliability maps, reconciles local choices into a coherent structure, stores a fused state of structure, region and thermal support, and reads it out in several styles." loading="lazy"></button>
+   <figcaption><b>Figure 1.</b> TeXIR separates the choice of evidence from the way it appears. <a href="https://openreview.net/forum?id=lkswiMpwT3" target="_blank" rel="noopener">ICLR paper</a></figcaption>
+  </figure></details>
+  </div>
+ </section>
+
+ <!-- TeXIR against fusion baselines, using the panels of Figures 4, 10 and 11 -->
+ <section class="night cmp" id="comparison" aria-labelledby="cmp-title">
+  <div class="frame">
+   <div class="night-head">
+    <h2 id="cmp-title">Against existing fusion</h2>
+    <p>Many fusion methods let infrared decide how the scene looks as well as what it keeps. Choose a method for the left side and a TeXIR readout for the right.</p>
+   </div>
+   <div class="cmp-scenes" role="group" aria-label="Comparison scene"></div>
+   <div class="cmp-studio">
+    <div class="cmp-stage">
+     <div class="compare cmp-compare" id="cmp" style="--split:50%">
+      <img id="cmp-right" alt="">
+      <img id="cmp-left" alt="">
+      <div class="split" aria-hidden="true"><span><svg class="ico"><use href="#i-drag"/></svg></span></div>
+      <input id="cmp-position" type="range" min="0" max="100" value="50" aria-label="Divider position">
+      <span class="tag tag-left" id="cmp-tag-left"></span><span class="tag tag-right" id="cmp-tag-right"></span>
+     </div>
+     <div class="stage-bar">
+      <div class="seg" id="cmp-readout" role="group" aria-label="TeXIR readout on the right">
+       <span class="seg-label">TeXIR</span>
+       <button data-cmp-out="xcv" aria-pressed="false">XC<sub>v</sub></button><button data-cmp-out="obs" aria-pressed="true">Obs</button><button data-cmp-out="day" aria-pressed="false">Day</button>
+      </div>
+      <a id="cmp-source" class="quiet-link" target="_blank" rel="noopener" href="https://openreview.net/forum?id=lkswiMpwT3">Figure 4</a>
+     </div>
+    </div>
+    <aside class="cmp-side" aria-live="polite">
+     <p class="cmp-kicker" id="cmp-where"></p>
+     <h3 id="cmp-title-scene"></h3>
+     <p id="cmp-note"></p>
+     <p class="cmp-out" id="cmp-out"></p>
+    </aside>
+   </div>
+   <div class="cmp-strip" role="group" aria-label="Left image"></div>
+   <p class="night-note">Panels are the ones printed in Figures 4, 10 and 11. Those figures show seven of the 14 baselines; the scores below cover all 14. XC<sub>v</sub> is deterministic. Obs and Day come from a frozen image editor and can change fine details.</p>
+  </div>
+ </section>
+
+ <!-- Readouts (night panel) -->
+ <section class="night night-cont" id="readouts" aria-labelledby="readout-title">
+  <div class="frame">
+   <div class="night-head">
+    <h2 id="readout-title">Five readouts, one state</h2>
+    <p>Drag the divider to reveal the selected view. Choose infrared on the left to see heat signatures.</p>
+   </div>
+
+   <div class="studio">
+    <div class="stage" id="stage">
+     <div class="compare" id="compare" style="--split:46%">
+      <img id="after" src="media/558-day.png" alt="MSRS 558, Day readout">
+      <img id="before" src="media/558-vis.png" alt="MSRS 558, visible input">
+      <div class="split" aria-hidden="true"><span><svg class="ico"><use href="#i-drag"/></svg></span></div>
+      <input id="position" type="range" min="0" max="100" value="46" aria-label="Divider position">
+      <span class="tag tag-left">Visible</span><span class="tag tag-right">Day</span>
+      <button class="icon-btn" id="enlarge" aria-label="Enlarge comparison"><svg class="ico"><use href="#i-expand"/></svg></button>
+     </div>
+     <div class="stage-bar">
+      <div class="seg" id="baseline" role="group" aria-label="Left image">
+       <span class="seg-label">Left</span>
+       <button data-ref="vis" aria-pressed="true">Visible</button><button data-ref="ir" aria-pressed="false">Infrared</button><button data-ref="obs" aria-pressed="false">Obs</button>
+      </div>
+      <a id="original" class="quiet-link" target="_blank" rel="noopener" href="media/558-day.png">Full-resolution output</a>
+     </div>
+    </div>
+
+    <div class="readout-panel">
+     <div class="readout-group" role="group" aria-labelledby="g-det">
+      <h3 id="g-det">Direct views <span>deterministic</span></h3>
+      <div class="modes" data-group="det"></div>
+     </div>
+     <div class="readout-group" role="group" aria-labelledby="g-gen">
+      <h3 id="g-gen">Generated views <span>image editor</span></h3>
+      <div class="modes" data-group="gen"></div>
+     </div>
+     <p class="readout-text" id="readout-text" aria-live="polite"></p>
+    </div>
+   </div>
+
+   <div class="scenes" role="group" aria-label="Scene"></div>
+   <p class="night-note">Use ← and → on the divider. In the enlarged view, press 1–5 to switch outputs. The viewer fits saved images to a shared 4:3 frame.</p>
+  </div>
+ </section>
+
+ <!-- Method -->
+ <section class="sect frame" id="method" aria-labelledby="method-title">
+  <h2 class="side" id="method-title">Method</h2>
+  <div class="body">
+   <p class="prose-lg">How can the cameras disagree on brightness and still give us one consistent image?</p>
+  </div>
+
+
+  <div class="mechanism">
+   <div class="teaching">
+   <ol class="steps">
+    <li><button aria-pressed="true" data-step="0"><span class="step-n">1</span>Local reliability</button>
+     <p>A camera can capture the edge of a coat even when its color is hard to see. TeXIR estimates confidence separately for visible edges, infrared edges and visible color.</p></li>
+    <li><button aria-pressed="false" data-step="1"><span class="step-n">2</span>Global integrability</button>
+     <p>Two paths to the same pixel should give it the same brightness. TeXIR adjusts edge weights to reduce disagreement, then reconstructs the image with a screened Poisson solver.</p></li>
+    <li><button aria-pressed="false" data-step="2"><span class="step-n">3</span>Appearance readout</button>
+     <p>The cameras contribute once. A readout turns that state into an image. Three views use fixed rules and two use a frozen image editor.</p></li>
+   </ol>
+    <div class="route-demo" hidden>
+     <div class="route-head"><b>Two paths to one pixel</b><button id="route-toggle" aria-pressed="false">Align paths</button></div>
+     <svg viewBox="0 0 480 178" role="img" aria-label="Illustrative brightness changes along two paths from A to B">
+      <path d="M40 36H226V133" stroke="var(--vis)"/><path d="M40 36V133H226" stroke="var(--ir)"/>
+      <path d="m140 29 8 7-8 7M219 76l7 8 7-8" stroke="var(--vis)"/><path d="m33 76 7 8 7-8M140 126l8 7-8 7" stroke="var(--ir)"/>
+      <circle cx="40" cy="36" r="18"/><circle cx="226" cy="133" r="18"/>
+      <text x="40" y="42" class="node">A</text><text x="226" y="139" class="node">B</text>
+      <g fill="var(--vis)"><text x="130" y="23">+2</text><text x="252" y="90" id="route-v">+3</text><text x="377" y="65" id="sum-v">2 + 3 = 5</text></g>
+      <g fill="#ae480d"><text x="15" y="90">+1</text><text x="130" y="158" id="route-i">+2</text><text x="377" y="113" id="sum-i">1 + 2 = 3</text></g>
+     </svg>
+     <p id="route-note" aria-live="polite">The two routes disagree by 2 brightness units.</p>
+     <small>Illustrative values. On a real wall corner in the paper, the two path sums differ by 0.2032 before refinement and 0.0205 after (Appendix H, Figure 14).</small>
+    </div>
+   </div>
+   <figure class="maps plate" aria-live="polite">
+    <div class="rel-demo" id="rel-demo">
+     <div class="seg seg-light rel-tabs" role="group" aria-label="Reliability example">
+      <button data-rel="bloom" aria-pressed="true">Light bloom</button><button data-rel="tower" aria-pressed="false">Lit tower</button><button data-rel="pedestrian" aria-pressed="false">Dark street</button>
+     </div>
+     <div class="rel-row">
+      <div><img id="rel-vis" alt="" loading="lazy"><span>Visible</span></div>
+      <div><img id="rel-ir" alt="" loading="lazy"><span>Infrared</span></div>
+      <div><img id="rel-pref" alt="" loading="lazy"><span>Structure preference</span></div>
+     </div>
+     <div class="pref-scale" aria-hidden="true"><span>Visible</span><i></i><span>Equal</span><i></i><span>Infrared</span></div>
+    </div>
+    <div class="map-pair"><div><img id="map1" alt="" loading="lazy"><span></span></div><div><img id="map2" alt="" loading="lazy"><span></span></div></div>
+    <img id="scale" alt="" loading="lazy">
+    <figcaption id="map-caption"></figcaption>
+   </figure>
+  </div>
+
+  <details class="architecture wide"><summary>Figure 2 · Full architecture</summary><figure class="plate plate-paper wide">
+   <button class="fig-open" data-fig="figures/fig2.webp" data-cap="Figure 2" aria-label="Enlarge Figure 2"><img src="figures/fig2.webp" width="1961" height="917" alt="Figure 2, overview of TeXIR in three panels: (a) state observations and a reliability estimator, (b) state construction with integrability-aware structure reconstruction, region-guided chroma completion and a thermal state, (c) controllable readout into TeX, XCv and XCf, plus observation and daylight images from a frozen image editing prior." loading="lazy"></button>
+   <figcaption><b>Figure 2.</b> From reliability estimates to a shared scene state and five views. <a href="https://openreview.net/forum?id=lkswiMpwT3" target="_blank" rel="noopener">ICLR paper</a></figcaption>
+  </figure></details>
+  <div class="subsect">
+   <h3 class="side-sm" id="integrability">Why integrability matters</h3>
+   <div class="evidence">
+    <figure class="plate plate-paper">
+     <div class="edge-pair">
+      <div><img src="figures/0215-direct.png" width="220" height="170" alt="Direct fusion crop with a light band at the boundary between leaves and sky" loading="lazy">Direct fusion</div>
+      <div><img src="figures/0215-texir.png" width="220" height="170" alt="TeXIR reconstruction of the same leaves against the sky" loading="lazy">TeXIR</div>
+     </div>
+     <figcaption><b>FMB 0215.</b> Follow the edge of the leaves against the sky. Direct blending creates an artificial band. <button type="button" data-fig="figures/fig6.webp" data-cap="Figure 6. Source images, enlarged canopy boundaries, reliability maps and FMB edge metrics." class="figure-link">Full Figure 6 ↗</button> · <a href="https://openreview.net/forum?id=lkswiMpwT3" target="_blank" rel="noopener">ICLR paper</a></figcaption>
+    </figure>
+    <div class="evidence-text">
+     <p>Both methods start with the same structures and reliability maps. TeXIR reconstructs the image from the chosen edges.</p>
+     <dl class="deltas">
+      <div><dt>Edge preservation <i>Q</i><sup>AB/F</sup>, higher is better</dt><dd><span class="from">0.524</span><span class="to">0.691</span></dd></div>
+      <div><dt>Edge transfer error <i>E</i><sub>edge</sub>, lower is better</dt><dd><span class="from">0.978</span><span class="to">0.893</span></dd></div>
+     </dl>
+     <p class="small">Direct fusion → TeXIR, averaged over FMB.</p>
+    </div>
+   </div>
+  </div>
+
+  <div class="subsect" id="editor">
+   <h3 class="side-sm">Same editor, different inputs</h3>
+   <div class="prior">
+    <p class="prior-intro">The prompt, editor and seed stay fixed. What changes when the editor receives two different views?</p>
+    <div class="prior-tools">
+     <div class="seg seg-light" role="group" aria-label="Scene">
+      <button data-prior="584" aria-pressed="false">MSRS 584</button>
+      <button data-prior="688" aria-pressed="true">RoadScene 688</button>
+     </div>
+     <label class="check"><input type="checkbox" id="inputs"> Enlarge inputs</label>
+    </div>
+    <div class="prior-pair">
+     <figure>
+      <div id="base-flow" class="editor-flow"></div><div class="photos" id="base-images"></div>
+      <figcaption><label class="visually-hidden" for="competitor">Baseline</label><select id="competitor"><option>CDDFuse</option><option>DDFM</option><option>DCEvo</option><option>Text-IF</option><option>ControlFusion</option></select></figcaption>
+     </figure>
+     <figure>
+      <div id="our-flow" class="editor-flow"></div><div class="photos" id="our-images"></div>
+      <figcaption><span class="ours-label">TeXIR</span></figcaption>
+     </figure>
+    </div>
+    <p class="small" id="prior-note" aria-live="polite"></p>
+   </div>
+  </div>
+ </section>
+
+ <!-- Results -->
+ <section class="sect frame" id="results" aria-labelledby="results-title">
+  <h2 class="side" id="results-title">Results</h2>
+  <div class="body">
+   <div class="totals"><span><b>862</b> image pairs</span><span><b>3</b> datasets</span><span><b>14</b> baselines</span></div>
+   <ul class="findings">
+    <li><span>FMB</span>XC<sub>v</sub> beats all 14 baselines on all six conventional metrics.</li>
+    <li><span>All datasets</span>Day leads every baseline on EN, SD, SF and AG, and on all five no-reference perceptual metrics.</li>
+    <li><span>RoadScene</span>Completed color (XC<sub>f</sub>) gives the lowest CE and the highest VIF.</li>
+    <li><span>Segmentation</span>Every readout beats the best baseline in mean IoU on FMB: 0.527&ndash;0.560 against 0.513.</li>
+   </ul>
+   <p class="small">MSRS and RoadScene were not used for training. Scores are the paper&rsquo;s Tables 1, 2 and 5.</p>
+   <div class="table-tools">
+    <div class="seg seg-light" role="group" id="datasets" aria-label="Benchmark">
+     <button data-set="FMB" aria-pressed="true">FMB</button><button data-set="MSRS" aria-pressed="false">MSRS</button><button data-set="RoadScene" aria-pressed="false">RoadScene</button><button data-set="Segmentation" aria-pressed="false">Segmentation</button>
+    </div>
+    <label class="check" id="all-label"><input type="checkbox" id="all" checked> Show the 14 baselines</label>
+   </div>
+   <p class="table-note" id="benchmark" aria-live="polite"></p>
+   <figure class="metric-plot">
+    <div><label for="measure">Compare by</label><select id="measure"></select></div>
+    <div id="plot-bars"></div>
+    <figcaption class="small" id="plot-note"></figcaption>
+   </figure>
+   <details id="raw"><summary>Full score table</summary>
+   <div class="tablewrap" tabindex="0" role="region" aria-label="Benchmark scores">
+    <table>
+     <thead><tr><th scope="col">Method</th><th scope="col" title="Cross entropy">CE ↓</th><th scope="col" title="Visual information fidelity">VIF ↑</th><th scope="col" title="Entropy">EN ↑</th><th scope="col" title="Standard deviation">SD ↑</th><th scope="col" title="Spatial frequency">SF ↑</th><th scope="col" title="Average gradient">AG ↑</th></tr></thead>
+     <tbody id="scores"></tbody>
+    </table>
+   </div>
+   <p class="small"><span class="best-key">Bold teal</span> marks the best displayed value in each column, ties included. <span id="metric-note"></span> <a id="result-source" target="_blank" rel="noopener" href="https://openreview.net/forum?id=lkswiMpwT3">Source table in the paper</a></p></details>
+  </div>
+
+  <div class="subsect">
+   <h3 class="side-sm">Perceptual quality</h3>
+   <figure class="plate plate-paper">
+    <button class="fig-open" data-fig="figures/fig3.webp" data-cap="Figure 3" aria-label="Enlarge Figure 3"><img src="figures/fig3.webp" width="2162" height="1032" alt="Figure 3: box plots of CLIPIQA, MUSIQ, PAQ2PIQ, MANIQA and TReS on FMB, MSRS and RoadScene for 14 baselines and three TeXIR readouts. The TeXIR Day box is highest in every panel." loading="lazy"></button>
+    <figcaption><b>Figure 3.</b> Five no-reference quality metrics on all three test sets. TeXIR<sub>day</sub>, the dark blue box at the right of each panel, scores highest in all 15 panels. <a href="https://openreview.net/forum?id=lkswiMpwT3" target="_blank" rel="noopener">ICLR paper</a></figcaption>
+   </figure>
+  </div>
+
+  <div class="subsect extras">
+   <h3 class="side-sm">Beyond image quality</h3>
+   <div class="qa">
+    <article>
+     <h4>Do the labels agree?</h4>
+     <div class="agreement" role="img" aria-label="CLIPer predictions agree on 88.59% of target pixels between Obs and Day"><b>88.59<small>%</small></b></div>
+     <p>Obs and Day get the same predicted label on 88.59% of target pixels in FMB. Both predictions can still be wrong.</p>
+     <details><summary>How to interpret this</summary><p>A frozen CLIPer model compared 280 image pairs. The editor can alter lettering, edges and small objects. Check details against the camera inputs. <a href="https://openreview.net/forum?id=lkswiMpwT3" target="_blank" rel="noopener">Readout consistency</a></p></details>
+    </article>
+    <article>
+     <h4>Does hue matter?</h4>
+     <div class="hueplot">
+      <div><span>Default hues</span><b>53.137%</b><i style="--value:53.137%"></i></div>
+      <div><span>Random hues</span><b>52.309%</b><i style="--value:52.309%"></i></div>
+     </div>
+     <p>Randomizing TeX colors lowered mean IoU by 0.828 percentage points. Vegetation and road lost the most.</p>
+     <details><summary>How color was tested</summary><p>The state stayed fixed across 20 random hue assignments. The bars show mean intersection over union on FMB, on a 0–100% scale. <a href="https://openreview.net/forum?id=lkswiMpwT3" target="_blank" rel="noopener">Segmentation study</a></p></details>
+    </article>
+    <article>
+     <h4>How long does it take?</h4>
+     <ol class="cost">
+      <li><span>XC<sub>v</sub></span><b>24.49 ms</b></li>
+      <li><span>TeX, XC<sub>f</sub></span><b>1.116 s</b></li>
+      <li><span>Obs, Day</span><b>13.77 s</b></li>
+     </ol>
+     <p>The visible-color view is fastest. The image editor adds about 12.65 seconds per generated view.</p>
+     <details><summary>Timing conditions</summary><p>XC<sub>v</sub> uses 5.934 million trainable parameters and runs on a 640 × 480 pair at batch size one on an NVIDIA RTX GPU. The other times sum the components, including SAM3 and, for Obs and Day, Qwen-Image-Edit at 1184 × 896. <a href="https://openreview.net/forum?id=lkswiMpwT3" target="_blank" rel="noopener">Runtime breakdown</a></p></details>
+    </article>
+   </div>
+  </div>
+ </section>
+
+ <!-- Citation -->
+ <section class="sect frame" id="citation" aria-labelledby="cite-title">
+  <h2 class="side" id="cite-title">Citation</h2>
+  <div class="body cite-grid">
+   <div class="bib">
+    <div class="bib-head"><span>BibTeX</span><button id="copy-citation" class="btn btn-sm"><svg class="ico"><use href="#i-copy"/></svg><span aria-live="polite">Copy</span></button></div>
+    <pre id="bib">@inproceedings{liang2027texir,
+  title = {{TeXIR}: Reliability- and Integrability-Aware Structure Image Fusion},
+  author = {Liang, Pengwei and Hou, Junhui},
+  booktitle = {International Conference on Learning Representations},
+  year = {2027},
+  url = {https://openreview.net/forum?id=lkswiMpwT3}
+}</pre>
+   </div>
+   <ul class="resources">
+    <li><a href="https://openreview.net/forum?id=lkswiMpwT3" target="_blank" rel="noopener noreferrer"><span>ICLR 2027 paper</span><small>Paper and appendices on OpenReview</small></a></li>
+    <li><a href="https://github.com/erfect2020/TeXIR" target="_blank" rel="noopener noreferrer"><span>Code on GitHub</span><small>Code release pending</small></a></li>
+    <li><a href="media/TeXIR.mp4" download><span>Overview video</span><small>MP4, 32 s</small></a></li>
+   </ul>
+  </div>
+ </section>
+</main>
+
+<footer class="footer">
+ <div class="frame footer-row">
+  <a class="brand" href="#top"><svg class="mark"><use href="#i-mark"/></svg>TeXIR</a>
+  <p><a class="scholar" href="https://scholar.google.com/citations?user=54Ci0_0AAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" aria-label="Pengwei Liang on Google Scholar" title="View Pengwei Liang on Google Scholar">Pengwei Liang<svg class="ico" aria-hidden="true"><use href="#i-scholar"/></svg></a> and <a class="scholar" href="https://scholar.google.com/citations?user=j6eefhwAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" aria-label="Junhui Hou, corresponding author on Google Scholar" title="View Junhui Hou on Google Scholar">Junhui Hou<sup>*</sup><svg class="ico" aria-hidden="true"><use href="#i-scholar"/></svg></a>, City University of Hong Kong. <sup>*</sup>Corresponding author.</p>
+  <a class="quiet-link" href="#top">Back to top</a>
+ </div>
+</footer>
+
+<dialog id="film" aria-label="TeXIR overview video">
+ <button class="icon-btn dismiss" aria-label="Close video"><svg class="ico"><use href="#i-close"/></svg></button>
+ <video src="media/TeXIR.mp4" poster="media/fusion.webp" preload="none" playsinline controls aria-label="TeXIR overview with on-screen text and instrumental music"></video>
+</dialog>
+<dialog id="zoom" aria-label="Enlarged comparison">
+ <div class="zoom-tools">
+  <label>Scene<select id="zoom-scene"></select></label>
+  <label>Left<select id="zoom-left"></select></label>
+  <label>Right<select id="zoom-right"></select></label>
+ </div>
+</dialog>
+<dialog id="figbox" aria-label="Enlarged figure">
+ <button class="icon-btn dismiss" aria-label="Close figure"><svg class="ico"><use href="#i-close"/></svg></button>
+ <img alt="">
+</dialog>
+</body>
+</html>
