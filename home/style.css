@@ -115,7 +115,6 @@ a:hover{text-decoration:underline;text-underline-offset:.18em;text-decoration-th
 
 /* Papers */
 .paper{display:grid;grid-template-columns:148px minmax(0,1fr);gap:22px;padding-block:22px;border-top:1px solid var(--rule)}
-.paper-mark{color:var(--quiet);font-size:15px;font-variant-numeric:tabular-nums;padding-top:3px}
 .thumb{display:block;align-self:start;position:relative;background:var(--plate);cursor:zoom-in}
 .thumb img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .thumb:hover{outline:2px solid var(--ink);outline-offset:0}
@@ -168,8 +167,6 @@ a:hover{text-decoration:underline;text-underline-offset:.18em;text-decoration-th
   .side li{min-height:44px}
   .side .topic a{padding-block:10px}
   .paper{grid-template-columns:84px minmax(0,1fr);gap:16px}
-  .paper-text{grid-template-columns:minmax(0,1fr)}
-  .paper-mark{display:none}
   .links{column-gap:14px}
   .paper h3{font-size:19px}
   .links a{padding-block:9px}
