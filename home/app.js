@@ -91,14 +91,17 @@
     viewer.addEventListener('close', () => img.removeAttribute('src'));
   }
 
-  /* Copy the address */
-  const copy = $('.copy');
-  if (copy && navigator.clipboard) {
-    copy.hidden = false;
-    copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(copy.dataset.copy); copy.textContent = 'Copied'; }
-      catch { copy.textContent = 'Select it'; }
-      setTimeout(() => { copy.textContent = 'Copy'; }, 1800);
-    });
+  /* Copy email addresses */
+  if (navigator.clipboard) {
+    for (const copy of $$('.copy')) {
+      let timer = 0;
+      copy.hidden = false;
+      copy.addEventListener('click', async () => {
+        clearTimeout(timer);
+        try { await navigator.clipboard.writeText(copy.dataset.copy); copy.textContent = 'Copied'; }
+        catch { copy.textContent = 'Select it'; }
+        timer = setTimeout(() => { copy.textContent = 'Copy'; }, 1800);
+      });
+    }
   }
 }
