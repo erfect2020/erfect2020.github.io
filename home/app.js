@@ -33,7 +33,7 @@
       tag.textContent = 'In the lens: ' + (r.value === 'fused' ? 'fused' : 'infrared');
     });
 
-    /* One slow pass across the steps, the first time the figure is seen, to show that it moves */
+    /* One slow pass across the steps, once the photos are in and the figure is on screen, to show that it moves */
     if (!calm && 'IntersectionObserver' in window) {
       const seen = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;
@@ -47,7 +47,7 @@
         put(27, 57);
         drift = requestAnimationFrame(go);
       }, { threshold: .55 });
-      seen.observe(lens);
+      Promise.all($$('img', lens).map(i => i.decode())).then(() => seen.observe(lens), () => {});
     }
   }
 

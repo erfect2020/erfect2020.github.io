@@ -3,8 +3,8 @@
    so the only colour on the page comes from the pictures and the links.
    Type matches the TeXIR project page. */
 
-@font-face{font-family:"Newsreader";font-display:swap;font-weight:200 800;src:url(fonts/newsreader-latin-opsz-normal.woff2) format("woff2")}
-@font-face{font-family:"Instrument Sans";font-display:swap;font-weight:400 700;font-stretch:75% 100%;src:url(fonts/instrument-sans-latin-wdth-normal.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-display:swap;font-weight:400 500;src:url(fonts/newsreader-latin-text.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-display:swap;font-weight:400 600;src:url(fonts/instrument-sans-latin-text.woff2) format("woff2")}
 /* Only the three characters of the name */
 @font-face{font-family:"Name SC";font-display:swap;font-weight:400;src:url(fonts/noto-serif-sc-name.woff2) format("woff2");unicode-range:U+6881,U+9E4F,U+4F1F}
 
@@ -27,7 +27,7 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--ground);color:var(--text);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
 ul,ol{list-style:none}
-img{display:block;max-width:100%;height:auto}
+img{display:block;max-width:100%;height:auto;background-size:cover} /* background: the blurred preview set on each picture */
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--link);text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
@@ -40,10 +40,11 @@ a:hover{text-decoration:underline;text-underline-offset:.18em;text-decoration-th
 .intro{padding-block:clamp(36px,5vw,64px) clamp(48px,6vw,80px)}
 .name{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.32em;font:400 clamp(46px,8.6vw,108px)/1.02 var(--serif);letter-spacing:-.028em;color:var(--ink);font-optical-sizing:auto}
 .name [lang]{font-size:.8em;letter-spacing:.02em;white-space:nowrap}
-.intro-grid{display:grid;grid-template-columns:300px minmax(0,1fr) 252px;gap:clamp(28px,4vw,56px);margin-top:clamp(28px,3.6vw,48px)}
+.role{margin-top:clamp(12px,1.4vw,20px);font:400 clamp(18px,1.9vw,24px)/1.35 var(--serif);color:var(--quiet)}
+.role span{white-space:nowrap}
+.intro-grid{display:grid;grid-template-columns:clamp(220px,22vw,300px) minmax(0,1fr) 252px;gap:clamp(28px,4vw,56px);margin-top:clamp(28px,3.6vw,48px)}
 .portrait{width:100%;aspect-ratio:1;object-fit:cover}
 .bio p{font:400 clamp(19px,1.8vw,22px)/1.45 var(--serif);color:var(--ink);max-width:34em}
-.bio .degree{max-width:none;margin-top:1.1em;font:400 16px/1.55 var(--sans);color:var(--quiet)}
 .side{font-size:16px}
 .side h2{font:600 16px/1.4 var(--sans);color:var(--ink);margin-bottom:6px}
 .side ul+h2{margin-top:26px}
@@ -56,7 +57,7 @@ a:hover{text-decoration:underline;text-underline-offset:.18em;text-decoration-th
 
 /* A research thread: one working figure, then its papers */
 .thread{border-top:1px solid var(--ink)}
-.thread-grid{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);grid-template-areas:"figure head" "figure papers";grid-template-rows:auto 1fr;column-gap:clamp(36px,5vw,64px);padding-block:32px clamp(64px,7vw,96px)}
+.thread-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6.36fr);grid-template-areas:"figure head" "figure papers";grid-template-rows:auto 1fr;column-gap:clamp(36px,5vw,64px);padding-block:32px clamp(64px,7vw,96px)}
 .thread-head{grid-area:head}
 .thread-head h2{font:400 clamp(34px,3.8vw,46px)/1.06 var(--serif);letter-spacing:-.018em;color:var(--ink)}
 .thread-head p{margin-top:10px;max-width:34em;color:var(--text)}
@@ -115,7 +116,7 @@ a:hover{text-decoration:underline;text-underline-offset:.18em;text-decoration-th
 
 /* Papers */
 .paper{display:grid;grid-template-columns:148px minmax(0,1fr);gap:22px;padding-block:22px;border-top:1px solid var(--rule)}
-.thumb{display:block;align-self:start;position:relative;background:var(--plate);cursor:zoom-in}
+.thumb{display:block;align-self:start;position:relative;cursor:zoom-in}
 .thumb img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .thumb:hover{outline:2px solid var(--ink);outline-offset:0}
 .paper h3{font:500 20px/1.28 var(--serif);color:var(--ink);text-wrap:pretty}
@@ -131,7 +132,7 @@ a:hover{text-decoration:underline;text-underline-offset:.18em;text-decoration-th
 
 /* Service, awards, foot */
 .record{border-top:1px solid var(--ink);padding-block:32px clamp(56px,6vw,88px)}
-.record-grid{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);column-gap:clamp(36px,5vw,64px);row-gap:44px}
+.record-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6.36fr);column-gap:clamp(36px,5vw,64px);row-gap:44px}
 .record h2{font:400 clamp(28px,3vw,36px)/1.1 var(--serif);letter-spacing:-.014em;color:var(--ink);margin-bottom:14px}
 .record p{max-width:30em}
 .awards div{display:grid;grid-template-columns:148px minmax(0,1fr);gap:22px;padding-block:12px;border-top:1px solid var(--rule)}
